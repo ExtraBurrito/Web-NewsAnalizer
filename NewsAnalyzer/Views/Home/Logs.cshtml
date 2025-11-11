@@ -1,0 +1,13 @@
+
+@model string
+
+@{
+    ViewData["Title"] = "Логи Приложения";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>Отображены последние 100 строк из файла <code>logs/project_log.txt</code></p>
+
+<pre style="background-color: #f5f5f5; border: 1px solid #ccc; padding: 10px; border-radius: 5px; max-height: 600px; overflow-y: auto;">
+@Model
+</pre>

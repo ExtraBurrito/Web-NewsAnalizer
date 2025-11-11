@@ -1,0 +1,139 @@
+﻿@model List<NewsAnalyzer.Models.AnalyzedArticle>
+@{
+    
+    var lang = (ViewBag.Language as string) ?? "ru";
+    
+    
+    ViewData["Title"] = (lang == "ru") ? "Главная" : "Main Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">@(lang == "ru" ? "Интеллектуальный Анализатор Новостей" : "Intelligent News Analyzer")</h1>
+    <p>@(lang == "ru" ? "Выберите количество статей для анализа (данные кешируются на 30 минут)." : "Select number of articles to analyze (data is cached for 30 minutes).")</p>
+</div>
+
+<hr />
+
+<div class="card bg-light mb-4">
+    <div class="card-body">
+        <h5 class="card-title">@(lang == "ru" ? "Запустить новый анализ" : "Run New Analysis")</h5>
+        
+        <form asp-controller="Home" asp-action="Analyze" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row align-items-center">
+                
+                <div class="col-md-6">
+                    <label for="articleCountSlider" class="form-label">
+                        @(lang == "ru" ? "Количество статей" : "Article Count"): <strong id="sliderValue">5</strong>
+                    </label>
+                    <input type="range" class="form-range" min="2" max="20" value="5" 
+                           id="articleCountSlider" name="articleCount">
+                </div>
+                
+                <div class="col-md-2">
+                    <p class="mb-0" style="padding-top: 1.75rem;"> 
+                        <span id="estTimeLabel" class="text-primary">~50 сек.</span>
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-danger w-100" style="margin-top: 1.75rem;"> 
+                        @(lang == "ru" ? "Запустить" : "Run")
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h3>@(lang == "ru" ? "Результаты последнего анализа:" : "Latest Analysis Results:")</h3>
+
+@if (Model != null && Model.Any())
+{
+    <div class="mb-4">
+        <strong>@(lang == "ru" ? "Статистика по категориям:" : "Statistics by Category:")</strong>
+        @if (ViewBag.CategoryStats != null)
+        {
+            var stats = ViewBag.CategoryStats as Dictionary<string, int>;
+            if (stats.Any())
+            {
+                <ul class="list-inline">
+                    @foreach (var category in stats)
+                    {
+                        <li class="list-inline-item">
+                            <span class="badge bg-primary rounded-pill">
+                                @category.Key <span class="badge bg-light text-dark">@category.Value</span>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </div>
+
+    <div class="row">
+        @foreach (var article in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@article.Title</h5>
+                        
+                        <p class="card-text">
+                            <strong>@(lang == "ru" ? "Источник" : "Source"):</strong> @article.SourceName <br>
+                            <strong>@(lang == "ru" ? "Категория (AI)" : "Category (AI)"):</strong> <span class="badge bg-info">@article.Category</span>
+                        </p>
+                        
+                        <p class="card-text">
+                            <strong>@(lang == "ru" ? "Краткий обзор (AI)" : "Summary (AI)"):</strong>
+                            <em>@article.Summary</em>
+                        </p>
+                        
+                        <a href="@article.Url" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            @(lang == "ru" ? "Читать оригинал" : "Read Original")
+                        </a>
+                    </div>
+                    <div class="card-footer text-muted">
+                        @(lang == "ru" ? "Опубликовано" : "Published"): @article.PublishedAt.ToLocalTime().ToString("g")
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info" role="alert">
+        @(lang == "ru" ? "Нет данных для отображения. Запустите анализ." : "No data to display. Run an analysis.")
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            
+            const slider = document.getElementById("articleCountSlider");
+            const countLabel = document.getElementById("sliderValue");
+            const timeLabel = document.getElementById("estTimeLabel");
+            
+            const lang = "@lang"; 
+            const timePerArticle = 10; 
+
+            function updateLabels() {
+                const count = slider.value;
+                const estTime = count * timePerArticle;
+
+                countLabel.textContent = count;
+                
+                if (lang === "ru") {
+                    timeLabel.textContent = `~${estTime} сек.`;
+                } else {
+                    timeLabel.textContent = `~${estTime} sec.`;
+                }
+            }
+            
+            slider.addEventListener("input", updateLabels);
+            updateLabels();
+        });
+    </script>
+}
